@@ -1,0 +1,5 @@
+What's new
+- New: "Hold last frame" for Boot. The animation plays once and its last picture stays on screen until the phone has started (good for custom ROMs that boot slowly)
+- New: a "QMG v15" chip shows the format version of this phone's stock animation (amber if it is not version 15, which QMG Studio writes)
+- Fix: the app no longer opens without root; the "Root is needed" page stays until root is granted
+- Fix: videos that some phones could not read (for example "cannot read video frame" on a Galaxy S9+) now fall back to other ways of reading frames
