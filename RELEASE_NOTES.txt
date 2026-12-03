@@ -1,0 +1,9 @@
+What's new
+- New: "Hold last frame" for Boot. The animation plays once and its last picture stays on screen until the phone has started (good for custom ROMs that boot slowly)
+- New: videos can now be up to 3 minutes long (was 1 minute), and the speed can go down to 0.1x (slow motion)
+- New: exact numbers for Size, Left / right and Up / down, so you can type a value or step by 1 instead of dragging a tiny slider
+- New: pick the colour of the text on the animation
+- New: a "QMG v15" chip shows the format version of this phone's stock animation (amber if it is not version 15, which QMG Studio writes)
+- Fix: when a video cannot be read, the app now says why. Some phones (for example Android 10) cannot decode VP9 or AV1 videos; the message tells you to save the video as H.264 (AVC) MP4. The preview no longer keeps showing the previous video after a video fails to load
+- Fix: the app no longer opens without root; the "Root is needed" page stays until root is granted
+- Fix: frame reading now tries other seek modes and retries a frame on its own before giving up
