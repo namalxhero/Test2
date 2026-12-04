@@ -1,0 +1,64 @@
+name: Build APK
+# Test copy: builds a debug APK (no secrets needed). Skipped in the official repository.
+on:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: test-build
+  cancel-in-progress: true
+jobs:
+  build:
+    if: github.repository != 'xBooM-SL/Qmg-studio'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install Android SDK parts
+        run: |
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "ndk;26.1.10909125" "cmake;3.22.1"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
+      - name: Build the debug APK
+        env:
+          APP_VERSION: 1.6-test
+        run: |
+          export APP_CODE=$(( ($(date -u +%s) - 1735689600) / 60 ))
+          gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Name the APK
+        run: |
+          set -e
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/*.apk "dist/QmgStudio-test-${GITHUB_RUN_NUMBER}.apk"
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QmgStudio-test-apk
+          path: dist/*.apk
+
+      - name: Publish a test pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "test-${GITHUB_RUN_NUMBER}" "dist/QmgStudio-test-${GITHUB_RUN_NUMBER}.apk" \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "Test build ${GITHUB_RUN_NUMBER}" \
+            --notes "Test build. Not an official release."
